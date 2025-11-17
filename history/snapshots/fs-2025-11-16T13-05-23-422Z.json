@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "timestamp": "2025-11-16T13:05:23.422Z",
+  "reason": "auto",
+  "tree": {
+    "frames": {
+      "type": "directory",
+      "children": {}
+    },
+    "package-lock.json": {
+      "type": "file",
+      "size": 45746,
+      "modified": "2025-11-16T13:04:37.539Z"
+    },
+    "package.json": {
+      "type": "file",
+      "size": 408,
+      "modified": "2025-11-16T13:04:37.524Z"
+    },
+    "public": {
+      "type": "directory",
+      "children": {}
+    },
+    "tasks.json": {
+      "type": "file",
+      "size": 347,
+      "modified": "2025-11-16T13:05:23.419Z"
+    },
+    "uploads": {
+      "type": "directory",
+      "children": {}
+    },
+    "views": {
+      "type": "directory",
+      "children": {}
+    }
+  },
+  "historyCount": 2,
+  "stats": {
+    "totalFiles": 3,
+    "totalDirs": 4
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "createdAt": "2025-11-16T13:04:13.887Z",
+  "updatedAt": "2025-11-16T16:14:49.983Z",
+  "nodes": [
+    {
+      "id": "t1763298323419",
+      "title": "Continue with next task",
+      "status": "todo",
+      "fromHistory": 1,
+      "createdAt": "2025-11-16T13:05:23.419Z",
+      "updatedAt": "2025-11-16T13:05:23.419Z"
+    },
+    {
+      "id": "t1763306740299",
+      "title": "Continue with next task",
+      "status": "todo",
+      "fromHistory": 3,
+      "createdAt": "2025-11-16T15:25:40.299Z",
+      "updatedAt": "2025-11-16T15:25:40.299Z"
+    },
+    {
+      "id": "t1763306740300",
+      "title": "*Note:** Complete agent output and reasoning steps are available in `history/logs/3.log`",
+      "status": "todo",
+      "fromHistory": 3,
+      "createdAt": "2025-11-16T15:25:40.300Z",
+      "updatedAt": "2025-11-16T15:25:40.300Z"
+    },
+    {
+      "id": "t1763308655055",
+      "title": "Test the application with a video file to ensure frame extraction and analysis work correctly.",
+      "status": "todo",
+      "fromHistory": 7,
+      "createdAt": "2025-11-16T15:57:35.055Z",
+      "updatedAt": "2025-11-16T15:57:35.055Z"
+    },
+    {
+      "id": "t1763308655058",
+      "title": "Consider adding cleanup for old session directories to prevent disk space issues.",
+      "status": "todo",
+      "fromHistory": 7,
+      "createdAt": "2025-11-16T15:57:35.058Z",
+      "updatedAt": "2025-11-16T15:57:35.058Z"
+    },
+    {
+      "id": "t1763308655059",
+      "title": "Could add more sophisticated error handling for WebSocket disconnections.",
+      "status": "todo",
+      "fromHistory": 7,
+      "createdAt": "2025-11-16T15:57:35.059Z",
+      "updatedAt": "2025-11-16T15:57:35.059Z"
+    },
+    {
+      "id": "t1763308655061",
+      "title": "*Note:** Complete agent output and reasoning steps are available in `history/logs/7.log`",
+      "status": "todo",
+      "fromHistory": 7,
+      "createdAt": "2025-11-16T15:57:35.061Z",
+      "updatedAt": "2025-11-16T15:57:35.061Z"
+    },
+    {
+      "id": "t1763308740860",
+      "title": "Test the application to ensure the frame selection and WebSocket analysis work correctly",
+      "status": "todo",
+      "fromHistory": 8,
+      "createdAt": "2025-11-16T15:59:00.860Z",
+      "updatedAt": "2025-11-16T15:59:00.860Z"
+    },
+    {
+      "id": "t1763308740863",
+      "title": "The implementation now properly supports:",
+      "status": "todo",
+      "fromHistory": 8,
+      "createdAt": "2025-11-16T15:59:00.863Z",
+      "updatedAt": "2025-11-16T15:59:00.863Z"
+    },
+    {
+      "id": "t1763308740867",
+      "title": "*Note:** Complete agent output and reasoning steps are available in `history/logs/8.log`",
+      "status": "todo",
+      "fromHistory": 8,
+      "createdAt": "2025-11-16T15:59:00.867Z",
+      "updatedAt": "2025-11-16T15:59:00.867Z"
+    },
+    {
+      "id": "t1763309689982",
+      "title": "Continue with next task",
+      "status": "todo",
+      "fromHistory": 11,
+      "createdAt": "2025-11-16T16:14:49.982Z",
+      "updatedAt": "2025-11-16T16:14:49.982Z"
+    },
+    {
+      "id": "t1763309689983",
+      "title": "*Note:** Complete agent output and reasoning steps are available in `history/logs/11.log`",
+      "status": "todo",
+      "fromHistory": 11,
+      "createdAt": "2025-11-16T16:14:49.983Z",
+      "updatedAt": "2025-11-16T16:14:49.983Z"
+    }
+  ]
+}

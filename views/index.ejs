@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Frame Analyzer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+      <!-- Header -->
+      <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">🎬 Video Frame Analyzer</h1>
+        <p class="text-gray-600">Extract frames from videos and analyze them with AI</p>
+      </div>
+
+      <!-- Upload Form -->
+      <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Upload Video</h2>
+        <form id="uploadForm" enctype="multipart/form-data">
+          <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="video">
+              Select Video File (MP4, AVI, MOV, etc.)
+            </label>
+            <input 
+              type="file" 
+              id="video" 
+              name="video" 
+              accept="video/*"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              required
+            >
+          </div>
+          <button 
+            type="submit" 
+            id="submitBtn"
+            class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-md transition duration-200"
+          >
+            Upload & Extract Frames
+          </button>
+        </form>
+      </div>
+
+        <!-- Caption Extraction -->
+        <div id="captionSection" class="bg-white rounded-lg shadow-md p-6 mb-6 hidden">
+          <h2 class="text-xl font-semibold text-gray-800 mb-4">Video Captions</h2>
+          <div id="captionContent">
+            <button
+              id="extractCaptionsBtn"
+              class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-6 rounded-md transition duration-200 mb-4"
+            >
+              Extract Captions
+            </button>
+            <div id="captionList" class="hidden">
+              <div class="mb-4">
+                <input
+                  type="text"
+                  id="captionSearch"
+                  placeholder="Search captions..."
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 mb-2"
+                >
+                <button
+                  id="searchCaptionsBtn"
+                  class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-md transition duration-200"
+                >
+                  Search
+                </button>
+              </div>
+              <div id="captionResults" class="space-y-2 max-h-60 overflow-y-auto">
+                <!-- Caption entries will be inserted here -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Frame Selection -->
+        <div id="frameSelection" class="bg-white rounded-lg shadow-md p-6 mb-6 hidden">
+          <h2 class="text-xl font-semibold text-gray-800 mb-4">Select Frames to Analyze</h2>
+          <p class="text-gray-600 mb-4">Select up to 4 frames for AI analysis:</p>
+
+          <div id="frameGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+            <!-- Frame thumbnails will be inserted here -->
+          </div>
+
+          <div class="flex justify-between items-center">
+            <p class="text-sm text-gray-600">
+              Selected: <span id="selectedCount" class="font-semibold">0</span> / 4
+            </p>
+            <button
+              id="analyzeBtn"
+              class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-md transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled
+            >
+              Analyze Selected Frames
+            </button>
+          </div>
+        </div>
+
+      <!-- Progress -->
+      <div id="progress" class="bg-white rounded-lg shadow-md p-6 mb-6 hidden">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Processing...</h2>
+        <div class="w-full bg-gray-200 rounded-full h-4">
+          <div id="progressBar" class="bg-blue-500 h-4 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <p id="progressText" class="text-gray-600 mt-2 text-center">Uploading video...</p>
+      </div>
+
+      <!-- Results -->
+      <div id="results" class="hidden">
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+          <h2 class="text-xl font-semibold text-gray-800 mb-4">Analysis Results</h2>
+          <div id="resultsSummary" class="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-md">
+            <p class="text-blue-800">Analyzing frames... <span id="analysisProgress">0/0</span></p>
+          </div>
+        </div>
+
+        <!-- Frame Results -->
+        <div id="frameResults" class="space-y-4">
+          <!-- Individual frame results will be inserted here -->
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div id="error" class="bg-red-50 border border-red-200 rounded-lg p-6 mb-6 hidden">
+        <h2 class="text-xl font-semibold text-red-800 mb-2">Error</h2>
+        <p id="errorText" class="text-red-600"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const uploadForm = document.getElementById('uploadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const progress = document.getElementById('progress');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const results = document.getElementById('results');
+    const resultsSummary = document.getElementById('resultsSummary');
+    const frameResults = document.getElementById('frameResults');
+    const error = document.getElementById('error');
+    const errorText = document.getElementById('errorText');
+    const frameSelection = document.getElementById('frameSelection');
+    const frameGrid = document.getElementById('frameGrid');
+    const selectedCount = document.getElementById('selectedCount');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const analysisProgress = document.getElementById('analysisProgress');
+
+    let currentSessionId = null;
+    let selectedFrames = [];
+    let frameData = [];
+    let socket = null;
+    let subtitles = [];
+
+    uploadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData();
+      const videoFile = document.getElementById('video').files[0];
+      
+      if (!videoFile) {
+        showError('Please select a video file');
+        return;
+      }
+
+      formData.append('video', videoFile);
+
+       // Reset UI
+       error.classList.add('hidden');
+       results.classList.add('hidden');
+       frameSelection.classList.add('hidden');
+       progress.classList.remove('hidden');
+       submitBtn.disabled = true;
+       submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+       progressBar.style.width = '0%';
+       progressText.textContent = 'Uploading video...';
+       selectedFrames = [];
+
+      try {
+        // Simulate upload progress
+        let uploadProgress = 0;
+        const uploadInterval = setInterval(() => {
+          if (uploadProgress < 30) {
+            uploadProgress += 5;
+            progressBar.style.width = uploadProgress + '%';
+          }
+        }, 200);
+
+        const response = await fetch('/upload', {
+          method: 'POST',
+          body: formData
+        });
+
+        clearInterval(uploadInterval);
+
+        if (!response.ok) {
+          throw new Error('Upload failed');
+        }
+
+        progressBar.style.width = '50%';
+        progressText.textContent = 'Extracting frames...';
+
+        const data = await response.json();
+
+        progressBar.style.width = '100%';
+        progressText.textContent = 'Complete!';
+
+        setTimeout(() => {
+          // Store subtitles and display caption section if available
+          if (data.subtitles && data.subtitles.length > 0) {
+            subtitles = data.subtitles;
+            showCaptionSection(data.subtitles);
+          }
+          displayFrameSelection(data);
+        }, 500);
+
+      } catch (err) {
+        console.error('Error:', err);
+        showError(err.message || 'An error occurred while processing the video');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    });
+
+    function showCaptionSection(subtitles) {
+      const captionSection = document.getElementById('captionSection');
+      const captionList = document.getElementById('captionList');
+      const extractCaptionsBtn = document.getElementById('extractCaptionsBtn');
+      const captionResults = document.getElementById('captionResults');
+
+      captionSection.classList.remove('hidden');
+      captionList.classList.remove('hidden');
+      extractCaptionsBtn.classList.add('hidden');
+
+      captionResults.innerHTML = subtitles.map(sub => `
+        <div class="p-2 rounded-md hover:bg-gray-100 cursor-pointer" onclick="highlightFrameByTime(${sub.start})">
+          <p class="text-sm text-gray-700"><strong>[${Math.floor(sub.start)}s]</strong> ${escapeHtml(sub.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('searchCaptionsBtn').addEventListener('click', () => {
+      const term = document.getElementById('captionSearch').value.toLowerCase();
+      const captionResults = document.getElementById('captionResults');
+
+      if (!term) {
+        // If search is cleared, show all subtitles
+        captionResults.innerHTML = subtitles.map(sub => `
+          <div class="p-2 rounded-md hover:bg-gray-100 cursor-pointer" onclick="highlightFrameByTime(${sub.start})">
+            <p class="text-sm text-gray-700"><strong>[${Math.floor(sub.start)}s]</strong> ${escapeHtml(sub.text)}</p>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const results = subtitles.filter(sub => sub.text.toLowerCase().includes(term));
+      
+      captionResults.innerHTML = results.map(sub => `
+        <div class="p-2 rounded-md hover:bg-gray-100 cursor-pointer" onclick="highlightFrameByTime(${sub.start})">
+          <p class="text-sm text-gray-700"><strong>[${Math.floor(sub.start)}s]</strong> ${escapeHtml(sub.text)}</p>
+        </div>
+      `).join('');
+
+      // Highlight corresponding frames
+      const resultTimes = results.map(sub => sub.start);
+      highlightFramesByTime(resultTimes);
+    });
+
+    function highlightFramesByTime(times) {
+      // Clear previous highlights
+      Array.from(frameGrid.children).forEach(child => {
+        child.classList.remove('ring-4', 'ring-purple-500');
+      });
+
+      times.forEach(time => {
+        const frameIndex = Math.floor(time);
+        const frameDiv = frameGrid.querySelector(`[data-index="${frameIndex}"]`);
+        if (frameDiv) {
+          frameDiv.classList.add('ring-4', 'ring-purple-500');
+          frameDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    function highlightFrameByTime(time) {
+      highlightFramesByTime([time]);
+    }
+
+    function displayFrameSelection(data) {
+      progress.classList.add('hidden');
+      frameSelection.classList.remove('hidden');
+
+      currentSessionId = data.sessionId;
+      frameData = data.frames;
+
+      // Display frames
+      frameGrid.innerHTML = '';
+      data.frames.forEach((frame, index) => {
+        const frameDiv = document.createElement('div');
+        frameDiv.className = 'relative cursor-pointer border-2 border-gray-200 rounded-lg overflow-hidden hover:border-blue-400 transition-colors';
+        frameDiv.dataset.index = index;
+        frameDiv.innerHTML = `
+          <img src="${frame.path}" alt="Frame ${frame.second}s" class="w-full h-32 object-cover">
+          <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-50 text-white text-center py-1 text-sm">
+            ${frame.second}s
+          </div>
+          <div class="absolute top-2 right-2 w-6 h-6 bg-white rounded-full border-2 border-gray-300 flex items-center justify-center opacity-0 transition-opacity">
+            <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+            </svg>
+          </div>
+        `;
+        frameDiv.addEventListener('click', () => toggleFrameSelection(index));
+        frameGrid.appendChild(frameDiv);
+      });
+
+      // Scroll to frame selection
+      frameSelection.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function toggleFrameSelection(index) {
+      const frameDiv = frameGrid.children[index];
+      const checkmark = frameDiv.querySelector('.absolute.top-2.right-2');
+
+      if (selectedFrames.includes(index)) {
+        // Deselect
+        selectedFrames = selectedFrames.filter(i => i !== index);
+        frameDiv.classList.remove('border-blue-500');
+        checkmark.classList.remove('opacity-100');
+        checkmark.classList.add('opacity-0');
+      } else {
+        // Select (max 4)
+        if (selectedFrames.length >= 4) {
+          alert('You can select up to 4 frames for analysis.');
+          return;
+        }
+        selectedFrames.push(index);
+        frameDiv.classList.add('border-blue-500');
+        checkmark.classList.remove('opacity-0');
+        checkmark.classList.add('opacity-100');
+      }
+
+      selectedCount.textContent = selectedFrames.length;
+      analyzeBtn.disabled = selectedFrames.length === 0;
+    }
+
+    analyzeBtn.addEventListener('click', () => {
+      if (selectedFrames.length === 0) return;
+
+      // Initialize WebSocket
+      socket = io();
+
+      socket.on('frame-analyzed', (data) => {
+        displayFrameResult(data);
+        analysisProgress.textContent = `${data.progress.current}/${data.progress.total}`;
+      });
+
+      socket.on('analysis-complete', (data) => {
+        resultsSummary.innerHTML = `
+          <p class="text-green-800 font-semibold">✅ Analysis complete!</p>
+          <p class="text-gray-700 mt-2">Analyzed <strong>${data.totalAnalyzed}</strong> selected frames</p>
+        `;
+      });
+
+      socket.on('error', (data) => {
+        showError(data.message);
+      });
+
+      // Show results section
+      frameSelection.classList.add('hidden');
+      results.classList.remove('hidden');
+      resultsSummary.innerHTML = `
+        <p class="text-blue-800">Analyzing frames... <span id="analysisProgress">0/${selectedFrames.length}</span></p>
+      `;
+      frameResults.innerHTML = '';
+
+      // Send analysis request
+      socket.emit('analyze-frames', {
+        sessionId: currentSessionId,
+        frameIndices: selectedFrames
+      });
+    });
+
+    function displayFrameResult(data) {
+      const frameDiv = document.createElement('div');
+      frameDiv.className = 'bg-white rounded-lg shadow-md p-6';
+      frameDiv.innerHTML = `
+        <h3 class="text-lg font-semibold text-gray-800 mb-3">
+          Frame ${data.frameIndex + 1} <span class="text-sm text-gray-500">(${frameData[data.frameIndex].filename})</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <img src="${frameData[data.frameIndex].path}" alt="Frame ${data.frameIndex + 1}" class="w-full rounded-lg">
+          </div>
+          <div class="bg-gray-50 rounded-md p-4">
+            ${data.error ?
+              `<p class="text-red-600">Error: ${escapeHtml(data.error)}</p>` :
+              `<p class="text-gray-700 whitespace-pre-wrap">${escapeHtml(data.analysis)}</p>`
+            }
+          </div>
+        </div>
+      `;
+      frameResults.appendChild(frameDiv);
+
+      // Scroll to latest result
+      frameDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showError(message) {
+      error.classList.remove('hidden');
+      errorText.textContent = message;
+      progress.classList.add('hidden');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
